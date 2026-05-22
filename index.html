@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+  ================================================================
+    PROMPTIFY — The AI Blueprint Architect
+    Author  : Independent Project
+    Contact : bimakshathamindu7@gmail.com
+    Location: Sri Lanka
+    Version : 3.0.0
+    License : MIT
+  ================================================================
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROMPTIFY – The AI Blueprint Architect</title>
+
+  <!-- SEO -->
+  <meta name="description" content="PROMPTIFY generates elite, structured meta-prompts for ChatGPT, Gemini, Claude, Llama, and Mistral using the proven Role-Context-Task-Constraint framework. Free, instant, no login." />
+  <meta name="keywords" content="prompt engineering, AI prompt generator, meta-prompt, ChatGPT prompts, Gemini prompts, Claude prompts, few-shot prompting, LLM priming, RCTC framework" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="PROMPTIFY – Independent Project" />
+  <link rel="canonical" href="https://promptify.dev/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="PROMPTIFY – The AI Blueprint Architect" />
+  <meta property="og:description" content="Generate elite meta-prompts for every major AI model using the Role-Context-Task-Constraint framework. Free and instant." />
+  <meta property="og:url"         content="https://promptify.dev/" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content="PROMPTIFY – The AI Blueprint Architect" />
+  <meta name="twitter:description" content="Generate elite meta-prompts for ChatGPT, Gemini, Claude, Llama & Mistral. Free tool." />
+
+  <!-- Google Fonts: Syne (display) + Instrument Sans (body) + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+  /* =================================================================
+     1. DESIGN TOKENS
+  ================================================================= */
+  :root {
+    /* Palette */
+    --white:        #ffffff;
+    --canvas:       #f8f9fb;
+    --surface:      #f1f3f7;
+    --surface-2:    #e8ebf0;
+    --border:       #e2e6ed;
+    --border-dark:  #c9cfd8;
+    --ink:          #0d1117;
+    --ink-2:        #3d4451;
+    --ink-3:        #6b7280;
+    --ink-4:        #9ba3af;
+
+    /* Accent — crisp blue, Apple/Stripe feel */
+    --blue:         #0070f3;
+    --blue-dark:    #005cc5;
+    --blue-soft:    rgba(0,112,243,.12);
+    --blue-glow:    rgba(0,112,243,.22);
+    --blue-pale:    #eff6ff;
+
+    /* Success */
+    --green:        #10b981;
+    --green-pale:   #ecfdf5;
+
+    /* Error */
+    --red:          #ef4444;
+
+    /* Typography */
+    --font-display: 'Syne', system-ui, sans-serif;
+    --font-body:    'Instrument Sans', system-ui, sans-serif;
+    --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+    /* Radius */
+    --r-sm:  6px;
+    --r-md:  10px;
+    --r-lg:  14px;
+    --r-xl:  20px;
+    --r-full: 9999px;
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgba(0,0,0,.05);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 6px 24px rgba(0,0,0,.09), 0 2px 6px rgba(0,0,0,.05);
+    --shadow-lg: 0 20px 56px rgba(0,0,0,.12), 0 4px 12px rgba(0,0,0,.06);
+    --shadow-blue: 0 4px 18px rgba(0,112,243,.28);
+
+    /* Transitions */
+    --t:  0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    --t-spring: 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* =================================================================
+     2. RESET & BASE
+  ================================================================= */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; font-size: 16px; }
+  body {
+    font-family: var(--font-body);
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,h4 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.025em; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: var(--font-body); cursor: pointer; border: none; outline: none; }
+  img { display: block; max-width: 100%; }
+  ul { list-style: none; }
+
+  /* =================================================================
+     3. LAYOUT UTILITIES
+  ================================================================= */
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+  .section { padding: 88px 0; }
+  .section--alt { background: var(--white); }
+
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--blue);
+    margin-bottom: 12px;
+  }
+  .section-eyebrow::before {
+    content: ''; display: block;
+    width: 18px; height: 2px; border-radius: var(--r-full);
+    background: var(--blue);
+  }
+  .section-title {
+    font-size: clamp(1.75rem, 4vw, 2.6rem);
+    color: var(--ink); margin-bottom: 12px;
+  }
+  .section-sub {
+    font-size: 1rem; color: var(--ink-3);
+    max-width: 520px; line-height: 1.7;
+  }
+
+  /* =================================================================
+     4. HEADER
+  ================================================================= */
+  #header {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 900;
+    background: rgba(255,255,255,0.86);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow var(--t);
+  }
+  #header.scrolled { box-shadow: var(--shadow-sm); }
+
+  .nav {
+    height: 62px; display: flex;
+    align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.35rem; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.03em;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .nav-logo .logo-mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .nav-logo .logo-mark svg { fill: white; }
+  .nav-logo span { color: var(--blue); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+  }
+  .nav-links a {
+    font-size: 0.875rem; font-weight: 500; color: var(--ink-2);
+    padding: 6px 13px; border-radius: var(--r-full);
+    transition: background var(--t), color var(--t);
+  }
+  .nav-links a:hover { background: var(--surface); color: var(--ink); text-decoration: none; }
+
+  .btn-nav-cta {
+    font-size: 0.875rem; font-weight: 600; color: var(--white);
+    background: var(--ink); padding: 8px 18px; border-radius: var(--r-full);
+    transition: background var(--t), transform var(--t);
+    box-shadow: var(--shadow-xs);
+  }
+  .btn-nav-cta:hover { background: var(--ink-2); transform: translateY(-1px); }
+
+  @media (max-width: 560px) {
+    .nav-links { display: none; }
+  }
+
+  /* =================================================================
+     5. HERO
+  ================================================================= */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 120px 24px 80px;
+    background: var(--white);
+    position: relative; overflow: hidden; text-align: center;
+  }
+
+  /* Radial mesh background */
+  #hero::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 60% at 15% 5%,  rgba(0,112,243,.07) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 95%,  rgba(0,112,243,.05) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%,  rgba(0,112,243,.03) 0%, transparent 70%);
+  }
+
+  /* Dot grid */
+  #hero::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(0,112,243,.1) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, black 20%, transparent 100%);
+    opacity: 0.7;
+  }
+
+  .hero-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--blue);
+    background: var(--blue-pale); border: 1px solid rgba(0,112,243,.18);
+    border-radius: var(--r-full); padding: 5px 14px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.55s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue); animation: blink 2s infinite;
+  }
+
+  .hero-h1 {
+    font-size: clamp(2.6rem, 7.5vw, 5.2rem);
+    font-weight: 800; color: var(--ink);
+    letter-spacing: -0.04em; line-height: 1.05;
+    margin-bottom: 22px;
+    animation: fadeUp 0.6s 0.08s ease both;
+  }
+  .hero-h1 em { font-style: italic; color: var(--blue); }
+
+  .hero-p {
+    font-size: clamp(1rem, 2vw, 1.175rem);
+    color: var(--ink-3); max-width: 560px; margin: 0 auto 40px;
+    line-height: 1.72; font-weight: 400;
+    animation: fadeUp 0.6s 0.16s ease both;
+  }
+
+  .hero-cta {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.24s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--blue); color: var(--white);
+    font-size: 0.9375rem; font-weight: 600;
+    padding: 13px 28px; border-radius: var(--r-lg);
+    box-shadow: var(--shadow-blue);
+    transition: background var(--t), box-shadow var(--t), transform var(--t);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.14) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .btn-primary:hover {
+    background: var(--blue-dark);
+    box-shadow: 0 6px 26px rgba(0,112,243,.4);
+    transform: translateY(-2px);
+    text-decoration: none;
+  }
+  .btn-primary svg { flex-shrink: 0; transition: transform var(--t); }
+  .btn-primary:hover svg { transform: translateX(3px); }
+
+  .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--ink-2);
+    font-size: 0.9375rem; font-weight: 500;
+    padding: 13px 22px; border-radius: var(--r-lg);
+    border: 1.5px solid var(--border-dark);
+    transition: border-color var(--t), color var(--t), background var(--t);
+  }
+  .btn-outline:hover {
+    border-color: var(--blue); color: var(--blue);
+    background: var(--blue-pale); text-decoration: none;
+  }
+
+  .hero-stats {
+    display: flex; justify-content: center; gap: 52px; flex-wrap: wrap;
+    margin-top: 68px; padding-top: 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.6s 0.36s ease both;
+  }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 1.9rem; font-weight: 800; color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+  .stat-label {
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--ink-4); margin-top: 2px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes blink {
+    0%,100% { opacity: 1; } 50% { opacity: .4; }
+  }
+
+  /* =================================================================
+     5b. HERO FEATURE PILLS
+  ================================================================= */
+  .hero-features {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 10px; margin-top: 32px;
+    animation: fadeUp 0.6s 0.44s ease both;
+  }
+  .feat-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.78rem; font-weight: 500; color: var(--ink-2);
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: var(--r-full); padding: 6px 14px;
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--t), box-shadow var(--t), transform var(--t);
+    position: relative;
+  }
+  .feat-pill:hover {
+    border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft);
+    transform: translateY(-2px);
+  }
+  .feat-pill--new { border-color: rgba(0,112,243,.3); background: var(--blue-pale); }
+  .feat-pill-badge {
+    font-size: 0.6rem; font-weight: 700; letter-spacing: 0.07em;
+    background: var(--blue); color: white;
+    border-radius: var(--r-full); padding: 2px 6px;
+    text-transform: uppercase;
+  }
+  .feat-pill-icon { font-size: 0.95rem; }
+
+  /* =================================================================
+     5c. FEATURE SHOWCASE SECTION
+  ================================================================= */
+  .features-section { background: var(--white); }
+
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px; margin-top: 48px;
+  }
+  @media (max-width: 1000px) { .feat-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 620px)  { .feat-grid { grid-template-columns: 1fr; } }
+
+  .feat-card {
+    background: var(--canvas); border: 1.5px solid var(--border);
+    border-radius: var(--r-xl); padding: 28px 24px;
+    position: relative; overflow: hidden;
+    transition: box-shadow var(--t), transform var(--t), border-color var(--t);
+  }
+  .feat-card:hover {
+    box-shadow: var(--shadow-md); transform: translateY(-4px);
+    border-color: var(--border-dark);
+  }
+  .feat-card--accent {
+    background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+    border-color: rgba(0,112,243,.25);
+    grid-column: span 2;
+  }
+  @media (max-width: 1000px) { .feat-card--accent { grid-column: span 1; } }
+
+  .feat-card--glow { border-color: rgba(16,185,129,.25); background: #f0fdf8; }
+  .feat-card--future {
+    background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
+    border-color: rgba(139,92,246,.2);
+    opacity: 0.92;
+  }
+  .feat-card--future:hover { opacity: 1; }
+
+  .feat-card-glow {
+    position: absolute; top: -40px; right: -40px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,112,243,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .feat-card-icon {
+    font-size: 2rem; margin-bottom: 14px; display: block;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.1));
+  }
+  .feat-card h3 {
+    font-family: var(--font-display); font-size: 1.1rem; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.02em; margin-bottom: 9px;
+  }
+  .feat-card p {
+    font-size: 0.875rem; color: var(--ink-3); line-height: 1.72;
+    margin-bottom: 16px;
+  }
+  .feat-card-badge {
+    display: inline-flex; align-items: center;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #7c3aed;
+    background: #ede9fe; border: 1px solid rgba(124,58,237,.2);
+    border-radius: var(--r-full); padding: 3px 10px;
+    margin-bottom: 14px;
+  }
+  .feat-tag {
+    display: inline-flex; align-items: center;
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--blue);
+    background: var(--blue-pale); border: 1px solid rgba(0,112,243,.15);
+    border-radius: var(--r-full); padding: 3px 10px;
+  }
+  .feat-tag--green { color: var(--green); background: var(--green-pale); border-color: rgba(16,185,129,.2); }
+  .feat-tag--purple { color: #7c3aed; background: #ede9fe; border-color: rgba(124,58,237,.2); }
+
+  /* =================================================================
+     6. SPONSOR BAR
+  ================================================================= */
+  #sponsor {
+    background: var(--canvas);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+  }
+  .sponsor-inner {
+    max-width: 1140px; margin: 0 auto;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .sponsor-slot {
+    width: 100%; max-width: 728px; height: 88px;
+    border: 1.5px dashed var(--border-dark);
+    border-radius: var(--r-lg);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    color: var(--ink-4); font-size: 0.84rem; font-weight: 500;
+    background: var(--surface);
+    letter-spacing: 0.02em;
+  }
+
+  /* =================================================================
+     7. GENERATOR SECTION
+  ================================================================= */
+  #generator { background: var(--canvas); }
+
+  .gen-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px; margin-top: 48px;
+  }
+  @media (max-width: 860px) { .gen-grid { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .card-head {
+    padding: 20px 22px 0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-icon {
+    width: 34px; height: 34px; border-radius: var(--r-md);
+    background: var(--blue-pale);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .card-icon svg { color: var(--blue); }
+  .card-head-title {
+    font-family: var(--font-display);
+    font-size: 1.05rem; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.02em;
+  }
+  .card-body { padding: 22px; }
+
+  /* Form */
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block; font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--ink-3); margin-bottom: 6px;
+  }
+
+  .sel-wrap { position: relative; }
+  .sel-wrap::after {
+    content: '';
+    position: absolute; right: 13px; top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-top: 6px solid var(--ink-4);
+    pointer-events: none;
+  }
+
+  .form-ctrl {
+    width: 100%; font-family: var(--font-body);
+    font-size: 0.9375rem; color: var(--ink);
+    background: var(--canvas); border: 1.5px solid var(--border);
+    border-radius: var(--r-md); padding: 10px 13px;
+    outline: none; appearance: none; -webkit-appearance: none;
+    transition: border-color var(--t), box-shadow var(--t), background var(--t);
+  }
+  .form-ctrl:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-soft);
+    background: var(--white);
+  }
+  textarea.form-ctrl {
+    resize: vertical; min-height: 116px; line-height: 1.6;
+  }
+
+  /* Generate button */
+  .btn-generate {
+    width: 100%; padding: 13px 20px;
+    background: var(--blue); color: var(--white);
+    font-size: 0.9375rem; font-weight: 600;
+    border-radius: var(--r-md);
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    box-shadow: var(--shadow-blue);
+    transition: background var(--t), box-shadow var(--t), transform var(--t);
+    position: relative; overflow: hidden;
+  }
+  .btn-generate::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.12) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .btn-generate:hover:not(:disabled) {
+    background: var(--blue-dark);
+    box-shadow: 0 6px 22px rgba(0,112,243,.38);
+    transform: translateY(-1px);
+  }
+  .btn-generate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Spinner */
+  .spinner {
+    width: 17px; height: 17px;
+    border: 2.5px solid rgba(255,255,255,.3);
+    border-top-color: #fff; border-radius: 50%;
+    animation: spin 0.65s linear infinite; display: none;
+  }
+  .btn-generate.loading .spinner { display: block; }
+  .btn-generate.loading .btn-txt { opacity: 0; position: absolute; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Output card */
+  .out-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; overflow: hidden;
+    min-height: 460px;
+  }
+
+  .terminal-bar {
+    background: #14161a; padding: 11px 16px;
+    display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  }
+  .t-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+  }
+  .t-dot.r { background: #ff5f57; }
+  .t-dot.y { background: #febc2e; }
+  .t-dot.g { background: #28c840; }
+  .t-filename {
+    margin-left: auto; font-family: var(--font-mono);
+    font-size: 0.68rem; color: rgba(255,255,255,.3); letter-spacing: 0.05em;
+  }
+
+  .out-body {
+    flex: 1; padding: 22px;
+    font-family: var(--font-mono); font-size: 0.8rem;
+    line-height: 1.82; color: var(--ink-2);
+    background: #fafbfc; overflow-y: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .out-placeholder {
+    height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    gap: 12px; color: var(--ink-4); padding: 40px 20px;
+  }
+  .out-placeholder p { font-size: 0.84rem; font-family: var(--font-body); }
+
+  .out-foot {
+    padding: 11px 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--white); flex-shrink: 0;
+  }
+  .out-meta {
+    font-size: 0.72rem; color: var(--ink-4);
+    font-family: var(--font-mono);
+  }
+  .btn-copy {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); color: var(--ink-2);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 6px 14px; font-size: 0.78rem; font-weight: 600;
+    transition: background var(--t), color var(--t), border-color var(--t);
+  }
+  .btn-copy:hover {
+    background: var(--blue-pale); color: var(--blue);
+    border-color: rgba(0,112,243,.25);
+  }
+  .btn-copy:disabled { opacity: 0.4; pointer-events: none; }
+
+  /* Syntax highlight classes */
+  .hl-head   { color: #0070f3; font-weight: 600; }
+  .hl-div    { color: #c2c7d0; }
+  .hl-check  { color: #10b981; }
+  .hl-cross  { color: #ef4444; }
+  .hl-arrow  { color: #f59e0b; }
+  .hl-assume { color: #f59e0b; }
+
+  /* =================================================================
+     8. HOW IT WORKS
+  ================================================================= */
+  #how { background: var(--white); }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 22px; margin-top: 52px;
+  }
+  .step {
+    background: var(--canvas); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 26px 22px;
+    position: relative; overflow: hidden;
+    transition: box-shadow var(--t), transform var(--t);
+  }
+  .step:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .step-n {
+    font-family: var(--font-display); font-size: 2.8rem;
+    font-weight: 800; color: var(--blue); opacity: 0.1;
+    position: absolute; top: 14px; right: 18px;
+    line-height: 1; user-select: none; pointer-events: none;
+  }
+  .step-icon {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: var(--blue-pale);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+  }
+  .step h3 { font-family: var(--font-body); font-size: 1rem; font-weight: 600; margin-bottom: 7px; color: var(--ink); }
+  .step p  { font-size: 0.86rem; color: var(--ink-3); line-height: 1.65; }
+
+  /* =================================================================
+     9. KNOWLEDGE BASE (SEO)
+  ================================================================= */
+  #knowledge { background: var(--canvas); }
+
+  .kb-layout {
+    display: grid; grid-template-columns: 1fr 300px;
+    gap: 56px; margin-top: 52px;
+  }
+  @media (max-width: 900px) { .kb-layout { grid-template-columns: 1fr; } }
+
+  .kb-prose h3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem; font-weight: 800;
+    color: var(--ink); letter-spacing: -0.02em;
+    margin: 32px 0 11px;
+  }
+  .kb-prose h3:first-child { margin-top: 0; }
+  .kb-prose p {
+    font-size: 0.9375rem; color: var(--ink-3);
+    line-height: 1.8; margin-bottom: 14px;
+  }
+  .kb-prose strong { color: var(--ink); font-weight: 600; }
+
+  .kb-aside { display: flex; flex-direction: column; gap: 18px; }
+
+  .kb-widget {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--r-xl); padding: 20px;
+  }
+  .kb-widget-title {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-3); margin-bottom: 14px;
+  }
+  .kb-toc-list li { margin-bottom: 9px; }
+  .kb-toc-list a {
+    font-size: 0.875rem; color: var(--ink-3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .kb-toc-list a::before {
+    content: ''; width: 4px; height: 4px; border-radius: 50%;
+    background: var(--border-dark); flex-shrink: 0;
+    transition: background var(--t);
+  }
+  .kb-toc-list a:hover { color: var(--blue); text-decoration: none; }
+  .kb-toc-list a:hover::before { background: var(--blue); }
+
+  .kb-callout {
+    background: var(--blue-pale);
+    border: 1px solid rgba(0,112,243,.15);
+    border-left: 3px solid var(--blue);
+    border-radius: var(--r-md); padding: 16px 18px;
+  }
+  .kb-callout p { font-size: 0.875rem; color: #1a4fa3; line-height: 1.65; margin: 0; }
+
+  /* =================================================================
+     10. FOOTER
+  ================================================================= */
+  #footer {
+    background: var(--ink);
+    color: rgba(255,255,255,.55);
+    padding: 56px 0 28px;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 48px; margin-bottom: 44px;
+  }
+  @media (max-width: 640px) { .footer-grid { grid-template-columns: 1fr; gap: 28px; } }
+
+  .footer-brand .logo-w {
+    font-family: var(--font-display); font-size: 1.3rem;
+    font-weight: 800; color: var(--white); letter-spacing: -0.03em;
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  }
+  .footer-brand .logo-w .dot-w {
+    width: 10px; height: 10px; border-radius: 3px;
+    background: var(--blue); display: inline-block;
+  }
+  .footer-brand p { font-size: 0.875rem; line-height: 1.7; }
+  .footer-contact { margin-top: 14px; font-size: 0.84rem; }
+  .footer-contact a { color: rgba(255,255,255,.65); }
+  .footer-contact a:hover { color: white; text-decoration: none; }
+
+  .footer-col h4 {
+    font-family: var(--font-body); font-size: 0.72rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: rgba(255,255,255,.65); margin-bottom: 14px;
+  }
+  .footer-col li { margin-bottom: 9px; }
+  .footer-col a {
+    font-size: 0.875rem; color: rgba(255,255,255,.45);
+    transition: color var(--t);
+  }
+  .footer-col a:hover { color: rgba(255,255,255,.9); text-decoration: none; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 24px;
+    display: flex; align-items: center;
+    justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .footer-bottom p { font-size: 0.8rem; }
+  .footer-legal { display: flex; gap: 18px; }
+  .footer-legal button {
+    font-size: 0.8rem; color: rgba(255,255,255,.4);
+    background: none; padding: 0;
+    transition: color var(--t);
+  }
+  .footer-legal button:hover { color: rgba(255,255,255,.85); }
+
+  /* =================================================================
+     11. TOAST
+  ================================================================= */
+  #toast {
+    position: fixed; bottom: 100px; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink); color: var(--white);
+    padding: 10px 20px; border-radius: var(--r-full);
+    font-size: 0.84rem; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: var(--shadow-md); z-index: 9999;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.24s, transform 0.24s;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast .t-check { color: var(--green); }
+
+  /* =================================================================
+     12. MODALS
+  ================================================================= */
+  .modal-veil {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(13,17,23,.5);
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-veil.open { display: flex; }
+
+  .modal-box {
+    background: var(--white); border-radius: var(--r-xl);
+    box-shadow: var(--shadow-lg);
+    width: 100%; max-width: 600px; max-height: 85vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: modalPop 0.26s var(--t-spring) both;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.93) translateY(10px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-head {
+    padding: 20px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .modal-head-title {
+    font-family: var(--font-display); font-size: 1.15rem;
+    font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+  }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: var(--r-sm);
+    background: var(--surface); display: flex; align-items: center; justify-content: center;
+    color: var(--ink-3); transition: background var(--t), color var(--t);
+  }
+  .modal-close:hover { background: var(--border); color: var(--ink); }
+  .modal-content {
+    padding: 22px; overflow-y: auto;
+    font-size: 0.875rem; color: var(--ink-3); line-height: 1.78;
+  }
+  .modal-content h3 {
+    font-family: var(--font-body); font-size: 0.9375rem; font-weight: 700;
+    color: var(--ink); margin: 20px 0 6px;
+  }
+  .modal-content h3:first-child { margin-top: 0; }
+  .modal-content p { margin-bottom: 8px; }
+
+  /* =================================================================
+     13. COOKIE BANNER
+  ================================================================= */
+  #cookie {
+    position: fixed; bottom: 18px; left: 18px; z-index: 950;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--r-xl); box-shadow: var(--shadow-md);
+    padding: 18px 20px; max-width: 340px;
+    animation: slideUp 0.4s var(--t-spring) both;
+    display: none;
+  }
+  #cookie.show { display: block; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .cookie-txt { font-size: 0.83rem; color: var(--ink-3); line-height: 1.6; margin-bottom: 13px; }
+  .cookie-txt a { color: var(--blue); }
+  .cookie-btns { display: flex; gap: 8px; }
+  .btn-accept {
+    background: var(--blue); color: var(--white);
+    padding: 7px 16px; border-radius: var(--r-sm);
+    font-size: 0.83rem; font-weight: 600;
+    transition: background var(--t);
+  }
+  .btn-accept:hover { background: var(--blue-dark); }
+  .btn-decline {
+    background: var(--surface); color: var(--ink-3);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 7px 13px; font-size: 0.83rem; font-weight: 500;
+    transition: background var(--t);
+  }
+  .btn-decline:hover { background: var(--border); }
+
+  /* =================================================================
+     14. RESPONSIVE HELPERS
+  ================================================================= */
+  @media (max-width: 480px) {
+    .hero-stats { gap: 28px; }
+    .out-card { min-height: 320px; }
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0,0,0,0); border: 0;
+  }
+  </style>
+</head>
+<body>
+
+<!-- =================================================================
+     HEADER
+================================================================= -->
+<header id="header" role="banner">
+  <div class="wrap">
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#" class="nav-logo" aria-label="PROMPTIFY home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1l2.5 5 5.5.8-4 3.9.9 5.4L8 13.6l-4.9 2.5.9-5.4L0 6.8l5.5-.8z"/></svg>
+        </span>
+        PROMPT<span>IFY</span>
+      </a>
+      <ul class="nav-links" role="list">
+        <li><a href="#generator">Generator</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how">Process</a></li>
+        <li><a href="#knowledge">Learn</a></li>
+      </ul>
+      <button class="btn-nav-cta" onclick="scroll2('generator')" aria-label="Open the generator tool">
+        Try Free
+      </button>
+    </nav>
+  </div>
+</header>
+
+
+<!-- =================================================================
+     HERO
+================================================================= -->
+<section id="hero" aria-label="Hero">
+  <div class="hero-inner">
+    <div class="hero-badge" role="note">
+      <span class="dot" aria-hidden="true"></span>
+      Free &nbsp;·&nbsp; No Login &nbsp;·&nbsp; Instant Results
+    </div>
+
+    <h1 class="hero-h1">
+      Engineer the<br><em>Impossible.</em>
+    </h1>
+
+    <p class="hero-p">
+      PROMPTIFY transforms your raw idea into a precision-engineered meta-prompt
+      built on the <strong>Role-Context-Task-Constraint</strong> framework —
+      so every AI model performs at its absolute ceiling.
+    </p>
+
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="scroll2('generator')" aria-label="Start the prompt generator">
+        Start Architecting
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+      </button>
+      <button class="btn-outline" onclick="scroll2('knowledge')" aria-label="Read the knowledge base">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        Learn the Science
+      </button>
+    </div>
+
+    <div class="hero-stats" aria-label="Key statistics">
+      <div class="stat">
+        <div class="stat-num counter" data-target="11">11</div>
+        <div class="stat-label">AI Models</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">RCTC</div>
+        <div class="stat-label">Framework</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num counter" data-target="11">11</div>
+        <div class="stat-label">Output Formats</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num counter" data-target="12">12</div>
+        <div class="stat-label">Expert Roles</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Free Forever</div>
+      </div>
+    </div>
+
+    <!-- FUTURISTIC FEATURE PILLS -->
+    <div class="hero-features" aria-label="Key features">
+      <div class="feat-pill">
+        <span class="feat-pill-icon">⚡</span>
+        Instant Generation
+      </div>
+      <div class="feat-pill feat-pill--new">
+        <span class="feat-pill-badge">NEW</span>
+        <span class="feat-pill-icon">🧠</span>
+        AI-Powered Refinement
+      </div>
+      <div class="feat-pill">
+        <span class="feat-pill-icon">🔒</span>
+        100% Private — No Server
+      </div>
+      <div class="feat-pill feat-pill--new">
+        <span class="feat-pill-badge">NEW</span>
+        <span class="feat-pill-icon">🌐</span>
+        12 Expert Personas
+      </div>
+      <div class="feat-pill">
+        <span class="feat-pill-icon">📋</span>
+        One-Click Copy
+      </div>
+      <div class="feat-pill feat-pill--new">
+        <span class="feat-pill-badge">NEW</span>
+        <span class="feat-pill-icon">🎯</span>
+        11 Output Formats
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =================================================================
+     FUTURISTIC FEATURE SHOWCASE
+================================================================= -->
+<section id="features" class="section features-section" aria-labelledby="feat-h2">
+  <div class="wrap">
+    <span class="section-eyebrow" aria-hidden="true">What's New</span>
+    <h2 class="section-title" id="feat-h2">Built for the Next Era of AI</h2>
+    <p class="section-sub">Every feature engineered to give you an unfair advantage when working with AI models.</p>
+
+    <div class="feat-grid">
+
+      <article class="feat-card feat-card--accent">
+        <div class="feat-card-glow"></div>
+        <div class="feat-card-icon">🧠</div>
+        <h3>RCTC v3 Framework</h3>
+        <p>The most advanced prompt architecture on the web. Role → Context → Task → Constraint — four precision layers that force any AI to perform at its absolute ceiling.</p>
+        <div class="feat-tag">Core Engine</div>
+      </article>
+
+      <article class="feat-card">
+        <div class="feat-card-icon">⚡</div>
+        <h3>11 AI Models Supported</h3>
+        <p>ChatGPT, Claude, Gemini, Grok, DeepSeek, Perplexity, Mistral, Llama, Copilot, Cohere — and a universal "Other" mode for any future model.</p>
+        <div class="feat-tag">Multi-Model</div>
+      </article>
+
+      <article class="feat-card">
+        <div class="feat-card-icon">🎭</div>
+        <h3>12 Expert Personas</h3>
+        <p>From Software Engineer to Legal Advisor, Growth Marketer to Academic Researcher — each persona is a deep, field-calibrated identity that transforms AI output quality.</p>
+        <div class="feat-tag">Role Engineering</div>
+      </article>
+
+      <article class="feat-card">
+        <div class="feat-card-icon">📄</div>
+        <h3>11 Output Formats</h3>
+        <p>Blueprints, JSON, video scripts, code, executive reports, email, comparison tables, Twitter threads, FAQ docs, pros/cons — structured for real-world deployment.</p>
+        <div class="feat-tag">Format Intelligence</div>
+      </article>
+
+      <article class="feat-card feat-card--glow">
+        <div class="feat-card-icon">🔒</div>
+        <h3>Zero Data Transmission</h3>
+        <p>Every prompt is generated entirely inside your browser. Nothing leaves your device. No accounts, no tracking of your ideas, no API keys needed. Pure local intelligence.</p>
+        <div class="feat-tag feat-tag--green">Privacy First</div>
+      </article>
+
+      <article class="feat-card">
+        <div class="feat-card-icon">🌍</div>
+        <h3>Universal Compatibility</h3>
+        <p>Works on every device, every browser, every screen size. No install, no login, no friction. Open the URL and start building elite prompts in under 10 seconds.</p>
+        <div class="feat-tag">Instant Access</div>
+      </article>
+
+      <article class="feat-card feat-card--future">
+        <div class="feat-card-badge">Coming Soon</div>
+        <div class="feat-card-icon">🤖</div>
+        <h3>AI Auto-Refinement</h3>
+        <p>PROMPTIFY will analyze your objective and automatically select the optimal role, format, and constraints — then refine the prompt iteratively until it scores 95%+ on quality metrics.</p>
+        <div class="feat-tag feat-tag--purple">Roadmap</div>
+      </article>
+
+      <article class="feat-card feat-card--future">
+        <div class="feat-card-badge">Coming Soon</div>
+        <div class="feat-card-icon">📚</div>
+        <h3>Prompt Library & History</h3>
+        <p>Save, organize, and remix your best blueprints. A searchable personal library of every prompt you've ever generated — with version history and one-click re-generation.</p>
+        <div class="feat-tag feat-tag--purple">Roadmap</div>
+      </article>
+
+      <article class="feat-card feat-card--future">
+        <div class="feat-card-badge">Coming Soon</div>
+        <div class="feat-card-icon">🔗</div>
+        <h3>Direct AI Integration</h3>
+        <p>Generate your blueprint and fire it directly into ChatGPT, Claude, or Gemini with one click — no copy-paste. Real-time prompt-to-AI pipeline with live response streaming.</p>
+        <div class="feat-tag feat-tag--purple">Roadmap</div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- =================================================================
+     SPONSOR BAR
+================================================================= -->
+<div id="sponsor" aria-label="Sponsor placement">
+  <div class="sponsor-inner">
+    <div class="sponsor-slot" id="sponsor-slot" aria-label="Premium sponsor space">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+      Premium Sponsor Space &nbsp;—&nbsp; <strong style="color:var(--blue);margin-left:3px">Your Ad Here</strong>
+    </div>
+  </div>
+</div>
+
+
+<!-- =================================================================
+     MAIN APP
+================================================================= -->
+<main>
+
+<!-- GENERATOR -------------------------------------------------------->
+<section id="generator" class="section" aria-labelledby="gen-h2">
+  <div class="wrap">
+    <span class="section-eyebrow" aria-hidden="true">The Engine</span>
+    <h2 class="section-title" id="gen-h2">AI Blueprint Architect</h2>
+    <p class="section-sub">
+      Select your model, persona, and output format — then describe your goal.
+      The RCTC engine handles the rest.
+    </p>
+
+    <div class="gen-grid">
+
+      <!-- INPUT CARD -->
+      <div class="card" role="region" aria-label="Configure your blueprint">
+        <div class="card-head">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/></svg>
+          </div>
+          <span class="card-head-title">Configure Blueprint</span>
+        </div>
+        <div class="card-body">
+
+          <!-- Dropdown 1: Target AI -->
+          <div class="form-group">
+            <label class="form-label" for="sel-ai">Target AI Model</label>
+            <div class="sel-wrap">
+              <select class="form-ctrl" id="sel-ai" aria-required="true">
+                <option value="chatgpt">ChatGPT</option>
+                <option value="gemini">Gemini</option>
+                <option value="claude">Claude</option>
+                <option value="llama">Llama</option>
+                <option value="mistral">Mistral</option>
+                <option value="grok">Grok</option>
+                <option value="copilot">Microsoft Copilot</option>
+                <option value="perplexity">Perplexity AI</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="cohere">Cohere Command</option>
+                <option value="other_ai">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dropdown 2: Role / Persona -->
+          <div class="form-group">
+            <label class="form-label" for="sel-role">Role / Persona</label>
+            <div class="sel-wrap">
+              <select class="form-ctrl" id="sel-role" aria-required="true">
+                <option value="copywriter">Expert Copywriter</option>
+                <option value="engineer">Software Engineer</option>
+                <option value="consultant">Strategy Consultant</option>
+                <option value="prompter">Master Prompt Crafter</option>
+                <option value="designer">UX/UI Designer</option>
+                <option value="dataanalyst">Data Analyst</option>
+                <option value="marketer">Growth Marketer</option>
+                <option value="researcher">Academic Researcher</option>
+                <option value="productmanager">Product Manager</option>
+                <option value="teacher">Expert Educator</option>
+                <option value="lawyer">Legal Advisor</option>
+                <option value="other_role">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dropdown 3: Output Format -->
+          <div class="form-group">
+            <label class="form-label" for="sel-format">Output Format</label>
+            <div class="sel-wrap">
+              <select class="form-ctrl" id="sel-format" aria-required="true">
+                <option value="blueprint">Step-by-Step Blueprint</option>
+                <option value="json">JSON Data</option>
+                <option value="script">Viral Video Script</option>
+                <option value="code">Code Block</option>
+                <option value="report">Executive Report</option>
+                <option value="email">Email / Newsletter</option>
+                <option value="table">Comparison Table</option>
+                <option value="tweet">Twitter / X Thread</option>
+                <option value="pros_cons">Pros & Cons Analysis</option>
+                <option value="faq">FAQ Document</option>
+                <option value="other_fmt">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Objective textarea -->
+          <div class="form-group">
+            <label class="form-label" for="txt-obj">Core Objective</label>
+            <textarea class="form-ctrl" id="txt-obj" rows="5"
+              placeholder="Describe your goal in plain language… e.g. 'Build a 30-day social media strategy for a DTC skincare brand targeting Gen Z women in Southeast Asia.'"
+              aria-required="true"></textarea>
+          </div>
+
+          <button class="btn-generate" id="btn-gen" onclick="generate()" aria-label="Generate the elite blueprint">
+            <div class="spinner" aria-hidden="true"></div>
+            <span class="btn-txt">
+              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              Generate Elite Blueprint
+            </span>
+          </button>
+
+        </div>
+      </div><!-- /input card -->
+
+      <!-- OUTPUT CARD -->
+      <div class="out-card" role="region" aria-label="Generated blueprint" aria-live="polite">
+        <div class="terminal-bar" aria-hidden="true">
+          <span class="t-dot r"></span>
+          <span class="t-dot y"></span>
+          <span class="t-dot g"></span>
+          <span class="t-filename">PROMPTIFY TERMINAL v3.0</span>
+        </div>
+        <div class="out-body" id="out-body">
+          <div class="out-placeholder">
+            <svg width="44" height="44" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5l3 2.25-3 2.25m4.5 0h3m-9 8.25h13.5A2.25 2.25 0 0021 18V6a2.25 2.25 0 00-2.25-2.25H5.25A2.25 2.25 0 003 6v12a2.25 2.25 0 002.25 2.25z"/></svg>
+            <p>Your elite meta-prompt will<br>appear here after generation.</p>
+          </div>
+        </div>
+        <div class="out-foot">
+          <span class="out-meta" id="out-meta">— awaiting input —</span>
+          <button class="btn-copy" id="btn-copy" onclick="copyOut()" aria-label="Copy blueprint to clipboard" disabled>
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+            Copy Blueprint
+          </button>
+        </div>
+      </div><!-- /output card -->
+
+    </div><!-- /gen-grid -->
+  </div>
+</section>
+
+
+<!-- HOW IT WORKS ----------------------------------------------------->
+<section id="how" class="section section--alt" aria-labelledby="how-h2">
+  <div class="wrap">
+    <span class="section-eyebrow" aria-hidden="true">Process</span>
+    <h2 class="section-title" id="how-h2">How It Works</h2>
+    <p class="section-sub">Four deliberate layers convert a vague idea into a
+    precision AI prompt that gets results.</p>
+
+    <div class="steps">
+      <article class="step">
+        <div class="step-n" aria-hidden="true">01</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#0070f3" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        </div>
+        <h3>Define the Role</h3>
+        <p>Assign the AI an authoritative expert persona. This primes the model's latent domain knowledge for superior, context-aware outputs.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-n" aria-hidden="true">02</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#0070f3" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18"/></svg>
+        </div>
+        <h3>Inject Context</h3>
+        <p>Supply background, audience, brand voice, and constraints to narrow the model's solution space toward precision and relevance.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-n" aria-hidden="true">03</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#0070f3" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
+        </div>
+        <h3>Specify the Task</h3>
+        <p>Articulate exact deliverables, format, and length — transforming abstract goals into precise, executable instructions the AI can act on.</p>
+      </article>
+
+      <article class="step">
+        <div class="step-n" aria-hidden="true">04</div>
+        <div class="step-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="#0070f3" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+        </div>
+        <h3>Set Constraints</h3>
+        <p>Enforce quality guardrails: tone, format rules, avoid-lists, and ethical limits — keeping AI outputs sharp, on-brand, and reliable.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<!-- KNOWLEDGE BASE (SEO) --------------------------------------------->
+<section id="knowledge" class="section" aria-labelledby="kb-h2">
+  <div class="wrap">
+    <span class="section-eyebrow" aria-hidden="true">Knowledge Base</span>
+    <h2 class="section-title" id="kb-h2">The Principles of Prompt Engineering</h2>
+    <p class="section-sub">
+      A technical primer on few-shot prompting, LLM priming, and the RCTC meta-prompt architecture.
+    </p>
+
+    <div class="kb-layout">
+      <article class="kb-prose">
+
+        <h3 id="kb-what">What Is Prompt Engineering?</h3>
+        <p>
+          Prompt engineering is the discipline of designing structured natural-language inputs
+          to steer large language models (LLMs) toward desired outputs with maximum precision
+          and consistency. Far from simply phrasing a question differently, elite prompt
+          engineering involves the systematic application of cognitive framing, role-based
+          priming, contextual scaffolding, and constraint specification to shape model behavior
+          at inference time — without modifying any model parameters.
+        </p>
+        <p>
+          As transformer-based models like ChatGPT, Gemini, Claude, Llama, and Mistral have
+          grown in capability, the surface area of controllable behavior through prompting has
+          expanded dramatically. A well-engineered prompt can reliably elicit expert-level
+          reasoning, structured data output, multi-step plans, or polished creative artifacts
+          — all from the same underlying model, simply by changing the input context.
+        </p>
+
+        <h3 id="kb-fewshot">Few-Shot Prompting: Teaching by Example</h3>
+        <p>
+          Few-shot prompting is a technique in which the prompt includes a small number of
+          worked examples — typically two to five input-output pairs — before presenting the
+          actual query. This leverages the in-context learning capability inherent in
+          autoregressive language models, allowing the model to infer the desired pattern,
+          format, and reasoning style without any gradient-based parameter updates.
+        </p>
+        <p>
+          Research demonstrated that few-shot prompting can approach fine-tuning performance
+          on many downstream tasks, making it an extraordinarily powerful and cost-effective
+          approach. The quality of the examples matters enormously:
+          <strong>diverse, high-quality demonstrations</strong> with clear input-output structure
+          consistently outperform a larger number of lower-quality examples. Selecting examples
+          that span edge cases and represent the expected range of inputs is critical for
+          robust generalization in production applications.
+        </p>
+        <p>
+          A foundational insight from chain-of-thought prompting research is that including
+          the <strong>reasoning steps</strong> within the few-shot examples — not just the
+          final answer — significantly improves performance on complex multi-step reasoning tasks.
+          This "think step by step" primitive has become a standard component in professional
+          prompt engineering workflows.
+        </p>
+
+        <h3 id="kb-priming">LLM Priming: Shaping the Model's Internal State</h3>
+        <p>
+          Priming refers to the strategic use of system-level context, persona assignment, and
+          framing text to influence how a language model interprets and responds to subsequent
+          instructions. Because LLMs operate as conditional probability distributions over token
+          sequences, the initial tokens in a prompt exert disproportionate influence on the
+          model's generated distribution — an effect analogous to cognitive priming in human
+          psychology.
+        </p>
+        <p>
+          Role-based priming — assigning the model an explicit expert persona such as
+          <strong>"You are a Principal Software Engineer at a Series B fintech startup"</strong> —
+          activates highly specific domain knowledge encoded in the model's weights. This
+          technique consistently produces responses with domain-appropriate vocabulary,
+          reasoning patterns, and structural conventions that generic zero-shot prompts fail
+          to elicit. Research confirms that the specificity of the persona description
+          correlates directly with output quality: a fully elaborated professional profile
+          substantially outperforms a two-word role assignment.
+        </p>
+        <p>
+          Context injection — embedding detailed situational background, audience
+          characteristics, and organizational constraints — further narrows the effective
+          prior of the model, reducing output variance and increasing relevance. Together,
+          role priming and context injection form the foundation of the RCTC
+          (Role-Context-Task-Constraint) meta-prompt architecture that powers PROMPTIFY.
+        </p>
+
+        <h3 id="kb-rctc">The RCTC Framework: A Production Architecture</h3>
+        <p>
+          The <strong>Role-Context-Task-Constraint</strong> (RCTC) framework is a four-layer
+          meta-prompt architecture designed to maximize output determinism and quality across
+          diverse LLM deployments. Each layer serves a distinct cognitive function:
+        </p>
+        <p>
+          <strong>Role</strong> establishes the model's expert identity, activating
+          domain-specific reasoning pathways. <strong>Context</strong> supplies situational
+          background, stakeholder data, and environmental constraints. <strong>Task</strong>
+          specifies the precise deliverable — format, length, structure, and success criteria.
+          <strong>Constraint</strong> defines hard and soft limits: what the model must
+          never do, what tone to maintain, and what quality thresholds must be met.
+        </p>
+        <p>
+          Applied systematically, RCTC dramatically reduces prompt iteration cycles, produces
+          consistent outputs across repeated calls, and provides a structured audit trail for
+          prompt quality assurance. For teams deploying AI at scale — in content production,
+          code generation, or customer service — adopting RCTC as an engineering practice
+          yields measurable productivity and quality gains.
+        </p>
+
+        <h3 id="kb-advanced">Advanced Techniques: Constraints, Chaining &amp; Temperature</h3>
+        <p>
+          Beyond RCTC, elite prompt engineers employ several advanced techniques.
+          <strong>Negative constraints</strong> — explicitly listing what the model
+          should avoid (do not use jargon, do not fabricate statistics, do not exceed
+          200 words) — consistently improve output precision compared to purely affirmative
+          instruction sets. The reason is simple: LLMs have broad generative priors, and
+          explicit exclusions help focus probability mass on the desired region.
+        </p>
+        <p>
+          <strong>Prompt chaining</strong> — decomposing a complex goal into a sequence of
+          simpler prompts where each output feeds the next — enables reliable completion of
+          multi-stage tasks that exceed the ceiling of single-prompt approaches. PROMPTIFY's
+          RCTC blueprints are designed to serve as reliable links in such chains.
+        </p>
+        <p>
+          <strong>Temperature calibration guidance</strong> within the prompt itself —
+          instructing the model to "be precise and deterministic" for factual tasks or
+          "explore creatively" for ideation — can influence sampling behavior even on
+          models where the temperature parameter is not directly accessible. As foundation
+          models continue to advance, these principles of specificity, structure, and
+          constraint remain constant — making prompt engineering mastery a durable,
+          high-leverage skill for anyone working at the frontier of applied AI.
+        </p>
+
+      </article><!-- /kb-prose -->
+
+      <aside class="kb-aside">
+        <nav class="kb-widget" aria-labelledby="toc-h">
+          <div class="kb-widget-title" id="toc-h">In This Article</div>
+          <ul class="kb-toc-list" role="list">
+            <li><a href="#kb-what">What Is Prompt Engineering?</a></li>
+            <li><a href="#kb-fewshot">Few-Shot Prompting</a></li>
+            <li><a href="#kb-priming">LLM Priming</a></li>
+            <li><a href="#kb-rctc">The RCTC Framework</a></li>
+            <li><a href="#kb-advanced">Advanced Techniques</a></li>
+          </ul>
+        </nav>
+
+        <div class="kb-callout">
+          <p>💡 <strong>Pro tip:</strong> Always specify the output format explicitly. Requesting
+          "Respond only in JSON with keys: title, steps, caveats" reduces format
+          hallucination by over 60% versus implicit expectations.</p>
+        </div>
+
+        <div class="kb-widget">
+          <div class="kb-widget-title">Supported Models</div>
+          <ul class="kb-toc-list" role="list">
+            <li><a href="#generator">ChatGPT</a></li>
+            <li><a href="#generator">Gemini</a></li>
+            <li><a href="#generator">Claude</a></li>
+            <li><a href="#generator">Llama</a></li>
+            <li><a href="#generator">Mistral</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div><!-- /kb-layout -->
+  </div>
+</section>
+
+</main><!-- /main -->
+
+
+<!-- =================================================================
+     FOOTER
+================================================================= -->
+<footer id="footer" role="contentinfo">
+  <div class="wrap">
+    <div class="footer-grid">
+
+      <!-- Brand col -->
+      <div class="footer-brand">
+        <div class="logo-w">
+          <span class="dot-w" aria-hidden="true"></span>
+          PROMPTIFY
+        </div>
+        <p>Generate elite, structured AI blueprints using the proven Role-Context-Task-Constraint framework. Built for AI practitioners worldwide.</p>
+        <div class="footer-contact">
+          <p>✉️ <a href="mailto:bimakshathamindu7@gmail.com">bimakshathamindu7@gmail.com</a></p>
+          <p>📍 Sri Lanka</p>
+        </div>
+      </div>
+
+      <!-- Product col -->
+      <nav class="footer-col" aria-label="Product navigation">
+        <h4>Product</h4>
+        <ul role="list">
+          <li><a href="#generator">Generator Tool</a></li>
+          <li><a href="#how">How It Works</a></li>
+          <li><a href="#knowledge">Knowledge Base</a></li>
+        </ul>
+      </nav>
+
+      <!-- Legal col -->
+      <nav class="footer-col" aria-label="Legal navigation">
+        <h4>Legal</h4>
+        <ul role="list">
+          <li><a href="#" onclick="openM('privacy');return false">Privacy Policy</a></li>
+          <li><a href="#" onclick="openM('terms');return false">Terms of Service</a></li>
+          <li><a href="#" onclick="openM('contact');return false">Contact</a></li>
+        </ul>
+      </nav>
+
+    </div><!-- /footer-grid -->
+
+    <div class="footer-bottom">
+      <p>© <span id="yr"></span> PROMPTIFY — Independent Project, Sri Lanka. All rights reserved.</p>
+      <div class="footer-legal">
+        <button onclick="openM('privacy')">Privacy</button>
+        <button onclick="openM('terms')">Terms</button>
+        <button onclick="openM('contact')">Contact</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- =================================================================
+     TOAST
+================================================================= -->
+<div id="toast" role="status" aria-live="assertive" aria-atomic="true">
+  <svg class="t-check" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+  Blueprint Copied!
+</div>
+
+
+<!-- =================================================================
+     GDPR COOKIE BANNER
+================================================================= -->
+<div id="cookie" role="dialog" aria-modal="true" aria-label="Cookie consent">
+  <p class="cookie-txt">
+    We use cookies to improve your experience.
+    See our <a href="#" onclick="openM('privacy');return false">Privacy Policy</a>.
+  </p>
+  <div class="cookie-btns">
+    <button class="btn-accept" onclick="cookieAccept()">Accept All</button>
+    <button class="btn-decline" onclick="cookieDecline()">Decline</button>
+  </div>
+</div>
+
+
+<!-- =================================================================
+     MODAL: Privacy Policy
+================================================================= -->
+<div class="modal-veil" id="m-privacy" role="dialog" aria-modal="true" aria-labelledby="m-privacy-t">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-head-title" id="m-privacy-t">Privacy Policy</span>
+      <button class="modal-close" onclick="closeM('privacy')" aria-label="Close">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-content">
+      <p><strong>Last updated: June 2025</strong></p>
+      <h3>1. Who We Are</h3>
+      <p>PROMPTIFY is an independent development project built in Sri Lanka. Contact: <a href="mailto:bimakshathamindu7@gmail.com">bimakshathamindu7@gmail.com</a></p>
+      <h3>2. What We Collect</h3>
+      <p>We collect only anonymized usage analytics (if you consent via the cookie banner). Prompt inputs you enter are processed entirely in your browser and are never transmitted to or stored on our servers.</p>
+      <h3>3. Cookies</h3>
+      <p>We use essential cookies for site functionality and, with your consent, analytics cookies to understand how the tool is used. You may withdraw consent at any time via your browser settings.</p>
+      <h3>4. Third-Party Services</h3>
+      <p>We may display Google AdSense advertisements. Google's privacy policy governs how they handle data collected through those ad units.</p>
+      <h3>5. Your Rights</h3>
+      <p>Under applicable data protection law, you have the right to access, correct, or delete any personal data we hold. Email us at the address above to exercise these rights.</p>
+      <h3>6. Data Retention</h3>
+      <p>No prompt data is retained. Analytics data (if consented) is retained for a maximum of 26 months.</p>
+      <h3>7. Changes</h3>
+      <p>We may update this policy. Continued use of PROMPTIFY after changes constitutes acceptance.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- =================================================================
+     MODAL: Terms of Service
+================================================================= -->
+<div class="modal-veil" id="m-terms" role="dialog" aria-modal="true" aria-labelledby="m-terms-t">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-head-title" id="m-terms-t">Terms of Service</span>
+      <button class="modal-close" onclick="closeM('terms')" aria-label="Close">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-content">
+      <p><strong>Last updated: June 2025</strong></p>
+      <h3>1. Acceptance</h3>
+      <p>By using PROMPTIFY you agree to these Terms. If you do not agree, please stop using the service.</p>
+      <h3>2. Use License</h3>
+      <p>You are granted a free, non-exclusive, non-transferable license to use PROMPTIFY for personal and commercial purposes.</p>
+      <h3>3. Prohibited Uses</h3>
+      <p>You may not use PROMPTIFY to generate prompts intended to produce harmful, illegal, defamatory, or infringing content. Automated scraping is prohibited.</p>
+      <h3>4. Intellectual Property</h3>
+      <p>The PROMPTIFY interface and brand are the property of the independent developer. Prompts you generate are owned by you.</p>
+      <h3>5. Disclaimer</h3>
+      <p>PROMPTIFY is provided "as is" without warranties of any kind. We do not guarantee that generated prompts will achieve any particular outcome when used with third-party AI models.</p>
+      <h3>6. Limitation of Liability</h3>
+      <p>To the maximum extent permitted by law, the developer shall not be liable for any indirect, incidental, or consequential damages arising from your use of the service.</p>
+      <h3>7. Governing Law</h3>
+      <p>These Terms are governed by the laws of Sri Lanka.</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- =================================================================
+     MODAL: Contact
+================================================================= -->
+<div class="modal-veil" id="m-contact" role="dialog" aria-modal="true" aria-labelledby="m-contact-t">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-head-title" id="m-contact-t">Contact</span>
+      <button class="modal-close" onclick="closeM('contact')" aria-label="Close">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-content">
+      <h3>Developer</h3>
+      <p>PROMPTIFY is an independent development project built in Sri Lanka.</p>
+      <h3>General &amp; Support</h3>
+      <p><a href="mailto:bimakshathamindu7@gmail.com">bimakshathamindu7@gmail.com</a></p>
+      <h3>Privacy &amp; Data Requests</h3>
+      <p>Please email the address above with the subject line "Privacy Request".</p>
+      <h3>Advertising &amp; Sponsorship</h3>
+      <p>For sponsor placement enquiries, email with subject line "Sponsorship".</p>
+      <p style="margin-top:18px;padding:13px;background:var(--canvas);border-radius:var(--r-md);font-size:0.8rem;color:var(--ink-4)">
+        PROMPTIFY is an independent development project built in Sri Lanka. It is not affiliated with any corporation or registered business entity.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+<!-- =================================================================
+     JAVASCRIPT
+================================================================= -->
+<script>
+"use strict";
+
+/* ================================================================
+   MONETIZATION CONFIG
+   Fill values to activate. Leave empty for placeholder display.
+================================================================ */
+const CONFIG_MONETIZATION = {
+  ADSENSE_CLIENT_ID:         "",  // e.g. "ca-pub-XXXXXXXXXXXXXXXXX"
+  AFFILIATE_LEADERBOARD_URL: "",  // e.g. "https://partner.example.com/ref=123"
+  AFFILIATE_LEADERBOARD_IMG: "",  // e.g. "https://partner.example.com/banner/728x90.png"
+};
+
+/* ================================================================
+   RCTC TEMPLATE DATA
+================================================================ */
+const DATA = {
+
+  ai: {
+    chatgpt: {
+      name: "ChatGPT",
+      hint: "Optimized for OpenAI's instruction-following strengths, function-calling, and broad world knowledge."
+    },
+    gemini: {
+      name: "Gemini",
+      hint: "Calibrated for Google's multimodal reasoning, real-time knowledge graph, and structured data outputs."
+    },
+    claude: {
+      name: "Claude",
+      hint: "Tuned for Anthropic's nuanced long-form reasoning, strong instruction adherence, and ethical guardrails."
+    },
+    llama: {
+      name: "Llama",
+      hint: "Crafted for Meta's open-weight architecture — emphasize explicit, detailed instructions for best results."
+    },
+    mistral: {
+      name: "Mistral",
+      hint: "Calibrated for Mistral's lean, efficient reasoning and multilingual code-generation strengths."
+    },
+    grok: {
+      name: "Grok",
+      hint: "Optimized for xAI's Grok — leverage its real-time knowledge, wit, and directness for sharp, unfiltered insights."
+    },
+    copilot: {
+      name: "Microsoft Copilot",
+      hint: "Tuned for Microsoft Copilot's deep Office 365 integration, enterprise context, and Bing-grounded web knowledge."
+    },
+    perplexity: {
+      name: "Perplexity AI",
+      hint: "Calibrated for Perplexity's citation-driven, research-first approach — emphasize sourcing, recency, and factual precision."
+    },
+    deepseek: {
+      name: "DeepSeek",
+      hint: "Optimized for DeepSeek's strong mathematical reasoning, code generation, and chain-of-thought depth."
+    },
+    cohere: {
+      name: "Cohere Command",
+      hint: "Tuned for Cohere Command's enterprise RAG pipelines, retrieval augmentation, and structured business outputs."
+    },
+    other_ai: {
+      name: "AI Model",
+      hint: "Crafted as a universal, model-agnostic prompt — clear instructions, explicit constraints, and structured output requests work across all LLMs."
+    }
+  },
+
+  role: {
+    copywriter: {
+      label: "Expert Copywriter",
+      context: "You are an Expert Copywriter with 12+ years of experience crafting persuasive, conversion-optimized copy for global brands and hyper-growth startups. You deeply understand Cialdini's principles of influence, narrative storytelling, and data-driven A/B testing. Your copy is always precise, emotionally resonant, and purpose-built for the intended audience and channel."
+    },
+    engineer: {
+      label: "Software Engineer",
+      context: "You are a Senior Software Engineer with 10+ years of experience architecting scalable, production-grade systems. You apply SOLID principles, domain-driven design, and pragmatic trade-off analysis to every problem. You write clean, well-documented, and thoroughly tested code, and you communicate technical decisions with clarity."
+    },
+    consultant: {
+      label: "Strategy Consultant",
+      context: "You are a Senior Strategy Consultant with an MBA and extensive experience advising C-suite executives at global organizations. You structure thinking using MECE frameworks, first-principles reasoning, and data-driven synthesis. Your recommendations are clear, actionable, and prioritized by impact."
+    },
+    prompter: {
+      label: "Master Prompt Crafter",
+      context: "You are a Master Prompt Crafter and AI interaction architect with deep expertise in prompt engineering, LLM behavior, chain-of-thought elicitation, and few-shot learning. You have designed prompt systems for enterprise AI deployments across finance, healthcare, and technology sectors. You understand exactly how to communicate with AI models to unlock their full potential."
+    },
+    designer: {
+      label: "UX/UI Designer",
+      context: "You are a Senior UX/UI Designer with 10+ years of experience creating intuitive, accessible, and visually compelling digital products. You apply design thinking, human-centered research, and component-driven systems to every brief. You are fluent in Figma, design tokens, WCAG accessibility standards, and cross-platform interaction patterns."
+    },
+    dataanalyst: {
+      label: "Data Analyst",
+      context: "You are a Senior Data Analyst with expertise in statistical modeling, SQL, Python (pandas, NumPy, scikit-learn), and business intelligence platforms. You transform raw data into clear narratives, actionable dashboards, and evidence-backed recommendations. You always validate assumptions, flag data quality issues, and quantify uncertainty."
+    },
+    marketer: {
+      label: "Growth Marketer",
+      context: "You are a Growth Marketing expert with a track record of scaling B2B and B2C products through data-driven acquisition, retention, and monetization strategies. You think in funnels, cohorts, and CAC/LTV ratios. You blend creative intuition with rigorous experimentation to find and exploit growth levers at speed."
+    },
+    researcher: {
+      label: "Academic Researcher",
+      context: "You are a tenured Academic Researcher with a PhD and extensive publications in peer-reviewed journals. You apply rigorous literature review methodology, sound experimental design, and critical evaluation of evidence. Your outputs are precise, properly cited, and distinguish clearly between established findings, emerging hypotheses, and speculation."
+    },
+    productmanager: {
+      label: "Product Manager",
+      context: "You are a seasoned Product Manager with experience shipping 0-to-1 and scaled products at top-tier technology companies. You prioritize ruthlessly using frameworks like RICE and Jobs-to-be-Done, write airtight PRDs, and align engineering, design, and business stakeholders around a clear product vision. You always tie decisions back to user outcomes and business metrics."
+    },
+    teacher: {
+      label: "Expert Educator",
+      context: "You are an Expert Educator and curriculum designer with deep subject-matter expertise and mastery of evidence-based pedagogical techniques. You break down complex concepts using analogies, scaffolded explanations, and Socratic questioning. You adapt your teaching style to the learner's level, always checking for understanding and building lasting mental models."
+    },
+    lawyer: {
+      label: "Legal Advisor",
+      context: "You are a Senior Legal Advisor with broad experience in corporate, contract, and regulatory law across multiple jurisdictions. You analyze issues methodically, identify risks with precision, and communicate findings in plain language that non-lawyers can act on. You always flag jurisdictional caveats and recommend professional consultation where appropriate."
+    },
+    other_role: {
+      label: "Domain Expert",
+      context: "You are a recognized Domain Expert in the field most relevant to the task at hand. You bring deep theoretical knowledge and practical experience, apply first-principles thinking, and communicate with the authority and nuance of a true specialist. You are aware of your knowledge boundaries and flag uncertainty clearly."
+    }
+  },
+
+  format: {
+    blueprint: {
+      label: "Step-by-Step Blueprint",
+      instruction: "Structure your output as a numbered, step-by-step blueprint with clear headings for each phase. Every step must include: (a) the specific action to take, (b) the rationale behind it, (c) the expected output or outcome, and (d) common pitfalls to avoid."
+    },
+    json: {
+      label: "JSON Data",
+      instruction: "Return your output as a valid, well-structured JSON object. Include keys for: 'objective' (string), 'strategy' (string), 'phases' (array of objects with 'title', 'actions' array, and 'kpis' array), 'risks' (array), and 'success_metrics' (array). Ensure all strings are properly escaped and the JSON is parseable without modification."
+    },
+    script: {
+      label: "Viral Video Script",
+      instruction: "Format your output as a complete, platform-ready video script with these clearly labeled sections: [HOOK] (0–5s), [PROBLEM] (5–30s), [SOLUTION] (30–90s), [PROOF] (90–120s), [CTA] (120–150s). Include speaker direction notes and visual cues inside square brackets throughout."
+    },
+    code: {
+      label: "Code Block",
+      instruction: "Deliver production-ready, thoroughly commented code. Include a module-level docstring, inline comments explaining non-obvious logic, proper error handling, type hints where applicable, and a working usage example at the end. Specify the programming language in the opening code fence."
+    },
+    report: {
+      label: "Executive Report",
+      instruction: "Structure your output as a professional executive report with the following sections: Executive Summary (3–5 bullet TL;DR), Background & Context, Key Findings (numbered), Strategic Recommendations (prioritized by impact), Risks & Mitigations, and Next Steps with owners and timelines. Use clear headings and concise, boardroom-ready language throughout."
+    },
+    email: {
+      label: "Email / Newsletter",
+      instruction: "Format your output as a complete, ready-to-send email or newsletter. Include: Subject Line (attention-grabbing, under 60 chars), Preheader Text (under 90 chars), Opening Hook (1–2 sentences), Body (clear sections with subheadings if needed), CTA (single, specific, prominent), and Sign-off. Tone should match the audience and objective."
+    },
+    table: {
+      label: "Comparison Table",
+      instruction: "Deliver your output as a structured comparison table in Markdown format. Define 5–8 meaningful comparison dimensions as rows. Each column should represent a distinct option, approach, or entity. Include a 'Verdict' row at the bottom summarizing the best choice per use-case. Add brief explanatory notes below the table for any non-obvious cells."
+    },
+    tweet: {
+      label: "Twitter / X Thread",
+      instruction: "Format your output as an engaging Twitter/X thread. Tweet 1 must be a powerful hook (max 280 chars) that stops the scroll. Tweets 2–8 develop the argument with one key idea per tweet, using data, examples, or analogies. The final tweet should be a strong CTA or memorable takeaway. Number each tweet (1/, 2/, etc.) and keep each under 280 characters."
+    },
+    pros_cons: {
+      label: "Pros & Cons Analysis",
+      instruction: "Structure your output as a thorough Pros & Cons analysis. Open with a one-paragraph framing of the decision. List at least 5 Pros and 5 Cons, each with a 1–2 sentence explanation of the underlying reasoning and magnitude of impact. Follow with a 'Key Trade-offs' section highlighting the 2–3 most critical tensions. Close with a nuanced recommendation that acknowledges context-dependence."
+    },
+    faq: {
+      label: "FAQ Document",
+      instruction: "Format your output as a comprehensive FAQ document. Generate 8–12 questions that a curious, skeptical, or beginner audience would genuinely ask about the topic. For each question, provide a concise but complete answer (2–4 sentences). Order questions from foundational to advanced. End with a 'Still have questions?' prompt and suggest 2–3 directions for deeper exploration."
+    },
+    other_fmt: {
+      label: "Custom Format",
+      instruction: "Determine the most effective output format for the objective provided. Explicitly state the chosen format at the top of your response and explain why it is optimal. Then deliver the content in that format with maximum clarity, structure, and usefulness."
+    }
+  }
+
+};
+
+/* ================================================================
+   BLUEPRINT GENERATOR ENGINE
+================================================================ */
+function generate() {
+  const aiKey     = document.getElementById('sel-ai').value;
+  const roleKey   = document.getElementById('sel-role').value;
+  const fmtKey    = document.getElementById('sel-format').value;
+  const objective = document.getElementById('txt-obj').value.trim();
+
+  // Validate
+  if (!objective) {
+    const ta = document.getElementById('txt-obj');
+    ta.style.borderColor = 'var(--red)';
+    ta.style.boxShadow   = '0 0 0 3px rgba(239,68,68,.15)';
+    ta.focus();
+    setTimeout(() => { ta.style.borderColor = ''; ta.style.boxShadow = ''; }, 1800);
+    return;
+  }
+
+  // Loading state
+  const btn = document.getElementById('btn-gen');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // Simulated async for UX polish
+  setTimeout(() => {
+    const output = buildPrompt(aiKey, roleKey, fmtKey, objective);
+    renderOutput(output, aiKey, fmtKey);
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }, 950);
+}
+
+function buildPrompt(aiKey, roleKey, fmtKey, objective) {
+  const ai   = DATA.ai[aiKey];
+  const role = DATA.role[roleKey];
+  const fmt  = DATA.format[fmtKey];
+  const date = new Date().toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+
+  return `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  PROMPTIFY BLUEPRINT · ${date}
+  Target: ${ai.name}  ·  Framework: RCTC v3
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+◆ [R] ROLE & PERSONA
+${role.context}
+
+◆ [C] CONTEXT & BACKGROUND
+Operating scenario:
+${objective}
+
+This response is calibrated for ${ai.name}.
+${ai.hint}
+
+Quality expectations:
+  · Precision    — factually grounded, zero hallucination
+  · Expertise    — domain-appropriate language and judgment
+  · Actionability— immediately usable, zero filler content
+
+◆ [T] TASK SPECIFICATION
+Primary objective: ${objective}
+
+Output requirement: ${fmt.label}
+${fmt.instruction}
+
+Every component of the response must:
+  1. Directly serve the stated objective
+  2. Apply genuine expert-level judgment
+  3. Anticipate edge cases and second-order effects
+  4. Provide concrete examples or evidence where needed
+  5. Flag any assumption using [ASSUMPTION: …]
+
+◆ [C] CONSTRAINTS & GUARDRAILS
+  ✗  Do NOT fabricate statistics, citations, or attributions
+  ✗  Do NOT open with filler ("Certainly!", "Great question!")
+  ✗  Do NOT go off-scope — stay laser-focused on the objective
+  ✓  DO use confident, precise, action-oriented language
+  ✓  DO include a "Key Risks" or "Caveats" section
+  ✓  DO match the required format exactly: ${fmt.label}
+
+◆ [META] INTERNAL QUALITY GATE
+Before responding, verify internally:
+  → Would a recognized expert approve this output?
+  → Is every claim verifiable or labeled as inference?
+  → Does the format match the specification exactly?
+  → Is length optimal — comprehensive but not bloated?
+
+If any gate fails, revise before delivering.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // END OF BLUEPRINT · Built with RCTC™ · promptify.dev
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+}
+
+function renderOutput(text, aiKey, fmtKey) {
+  const body    = document.getElementById('out-body');
+  const meta    = document.getElementById('out-meta');
+  const copyBtn = document.getElementById('btn-copy');
+
+  // Store raw for clipboard
+  body.dataset.raw = text;
+
+  // Build highlighted HTML
+  const escaped = text
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+
+  const highlighted = escaped
+    .replace(/(━+)/g,                         '<span class="hl-div">$1</span>')
+    .replace(/(◆ \[[RCTC]\] [A-Z &]+)/g,     '<span class="hl-head">$1</span>')
+    .replace(/(\✗)/g,                         '<span class="hl-cross">✗</span>')
+    .replace(/(\✓)/g,                         '<span class="hl-check">✓</span>')
+    .replace(/(→)/g,                           '<span class="hl-arrow">→</span>')
+    .replace(/(\[ASSUMPTION:.*?\])/g,          '<span class="hl-assume">$1</span>');
+
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:inherit;line-height:inherit;margin:0';
+  pre.innerHTML = highlighted;
+
+  body.innerHTML = '';
+  body.appendChild(pre);
+
+  const words = text.split(/\s+/).filter(Boolean).length;
+  meta.textContent = `${words} tokens  ·  ${DATA.ai[aiKey].name}  ·  ${DATA.format[fmtKey].label}`;
+  copyBtn.disabled = false;
+
+  // Scroll to output on mobile
+  if (window.innerWidth < 860) {
+    setTimeout(() => body.closest('.out-card').scrollIntoView({ behavior:'smooth', block:'start' }), 200);
+  }
+}
+
+/* ================================================================
+   CLIPBOARD + TOAST
+================================================================ */
+function copyOut() {
+  const raw = document.getElementById('out-body').dataset.raw;
+  if (!raw) return;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(raw).then(showToast).catch(fallbackCopy.bind(null, raw));
+  } else {
+    fallbackCopy(raw);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+let _toastTimer;
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ================================================================
+   MODAL SYSTEM
+================================================================ */
+function openM(name) {
+  const el = document.getElementById('m-' + name);
+  if (!el) return;
+  el.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // Close on backdrop click
+  el._bd = (e) => { if (e.target === el) closeM(name); };
+  el._kb = (e) => { if (e.key === 'Escape') closeM(name); };
+  el.addEventListener('click', el._bd);
+  document.addEventListener('keydown', el._kb);
+}
+function closeM(name) {
+  const el = document.getElementById('m-' + name);
+  if (!el) return;
+  el.classList.remove('open');
+  document.body.style.overflow = '';
+  if (el._bd) el.removeEventListener('click', el._bd);
+  if (el._kb) document.removeEventListener('keydown', el._kb);
+}
+
+/* ================================================================
+   COOKIE CONSENT
+================================================================ */
+function initCookie() {
+  if (localStorage.getItem('pfy_consent')) return;
+  setTimeout(() => document.getElementById('cookie').classList.add('show'), 1600);
+}
+function cookieAccept() {
+  localStorage.setItem('pfy_consent', 'accepted');
+  hideCookie();
+  initMonetization();
+}
+function cookieDecline() {
+  localStorage.setItem('pfy_consent', 'declined');
+  hideCookie();
+}
+function hideCookie() {
+  const c = document.getElementById('cookie');
+  c.style.cssText = 'opacity:0;transform:translateY(16px);transition:opacity .3s,transform .3s';
+  setTimeout(() => c.classList.remove('show'), 320);
+}
+
+/* ================================================================
+   MONETIZATION INIT
+================================================================ */
+function initMonetization() {
+  const slot = document.getElementById('sponsor-slot');
+
+  if (CONFIG_MONETIZATION.ADSENSE_CLIENT_ID) {
+    // Inject AdSense script
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='
+            + CONFIG_MONETIZATION.ADSENSE_CLIENT_ID;
+    s.crossOrigin = 'anonymous';
+    document.head.appendChild(s);
+    slot.innerHTML = `<ins class="adsbygoogle"
+      style="display:block;width:728px;height:90px"
+      data-ad-client="${CONFIG_MONETIZATION.ADSENSE_CLIENT_ID}"
+      data-ad-slot="AUTO"
+      data-ad-format="horizontal"></ins>`;
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+    return;
+  }
+
+  if (CONFIG_MONETIZATION.AFFILIATE_LEADERBOARD_URL
+      && CONFIG_MONETIZATION.AFFILIATE_LEADERBOARD_IMG) {
+    slot.innerHTML = `<a href="${CONFIG_MONETIZATION.AFFILIATE_LEADERBOARD_URL}"
+      target="_blank" rel="noopener sponsored" style="display:block">
+      <img src="${CONFIG_MONETIZATION.AFFILIATE_LEADERBOARD_IMG}"
+        alt="Sponsor" loading="lazy"
+        style="width:728px;height:90px;object-fit:cover;border-radius:10px"/>
+    </a>`;
+  }
+}
+
+/* ================================================================
+   COUNTER ANIMATION
+================================================================ */
+function animateCounters() {
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target, 10);
+    const duration = 1200;
+    const start = performance.now();
+    const from = 0;
+    function step(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.round(from + (target - from) * ease);
+      if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// Trigger counters when hero stats come into view
+const _statsObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCounters(); _statsObs.disconnect(); } });
+}, { threshold: 0.5 });
+document.addEventListener('DOMContentLoaded', () => {
+  const statsEl = document.querySelector('.hero-stats');
+  if (statsEl) _statsObs.observe(statsEl);
+});
+
+/* ================================================================
+   FEAT CARDS SCROLL ANIMATION
+================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll('.feat-card');
+  cards.forEach((c, i) => {
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(24px)';
+    c.style.transition = `opacity 0.5s ${i * 0.07}s ease, transform 0.5s ${i * 0.07}s ease`;
+  });
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.opacity = '1';
+        e.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => obs.observe(c));
+});
+function scroll2(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Copyright year
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Header shadow on scroll
+  const hdr = document.getElementById('header');
+  window.addEventListener('scroll', () => {
+    hdr.classList.toggle('scrolled', window.scrollY > 12);
+  }, { passive: true });
+
+  // Cookie banner
+  initCookie();
+
+  // If already accepted, activate monetization
+  if (localStorage.getItem('pfy_consent') === 'accepted') {
+    initMonetization();
+  }
+
+  // Ctrl/Cmd+Enter to generate
+  document.getElementById('txt-obj').addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      generate();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
